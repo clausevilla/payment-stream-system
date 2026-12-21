@@ -1,0 +1,33 @@
+<h2>New payment</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <input formControlName="sender" placeholder="Sender" />
+  <input formControlName="receiver" placeholder="Receiver" />
+  <input formControlName="amount" type="number" placeholder="Amount" />
+  <input formControlName="currency" placeholder="Currency" maxlength="3" />
+  <button type="submit" [disabled]="form.invalid">Send</button>
+</form>
+
+<h2>Payments</h2>
+
+@if (error()) {
+  <p>{{ error() }}</p>
+} @else if (payments().length === 0) {
+  <p>No payments yet.</p>
+} @else {
+  <table>
+    <thead>
+      <tr><th>Sender</th><th>Receiver</th><th>Amount</th><th>Status</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      @for (p of payments(); track p.id) {
+        <tr>
+          <td>{{ p.sender }}</td>
+          <td>{{ p.receiver }}</td>
+          <td>{{ p.amount }} {{ p.currency }}</td>
+          <td>{{ p.status }}</td>
+          <td>{{ p.createdAt | date: 'short' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
