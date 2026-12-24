@@ -29,4 +29,15 @@ public class PaymentService
         _payments[payment.Id] = payment;
         return payment;
     }
+
+    // Payment status update
+    public Payment? UpdateStatus(Guid id, PaymentStatus status)
+    {
+        while (_payments.TryGetValue(id, out var current))
+        {
+            var updated = current with { Status = status }; // creates a modified copy
+            if (_payments.TryUpdate(id, updated, current)) return updated;
+        }
+        return null;
+    }
 }
