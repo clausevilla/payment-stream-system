@@ -10,6 +10,7 @@ public record PaymentProcessed(Guid PaymentId, string Status, DateTime Processed
 
 public class Worker(ILogger<Worker> logger, IConfiguration config) : BackgroundService
 {
+    //Deserializes JSON into C# record to process business logic
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     // Consume() blocks, so run the loop on its own thread to avoid blocking host startup

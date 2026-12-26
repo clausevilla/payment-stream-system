@@ -3,8 +3,8 @@ using Api.Models;
 
 namespace Api.Services;
 
-//Singleton, shares the same single instance of PaymentService for all requests
-public class PaymentService
+//Singleton, shares the same single instance of PaymentStore for all requests
+public class PaymentStore
 {
     //Protects data from multiple HTTP requests arriving at the same time and clashing
     private readonly ConcurrentDictionary<Guid, Payment> _payments = new();
