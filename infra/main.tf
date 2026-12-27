@@ -1,11 +1,11 @@
 terraform {
   required_providers {
     docker = {
-      source  = "kreuzwerker/docker"  # pulls kafka image and runs the container
+      source  = "kreuzwerker/docker" # pulls kafka image and runs the container
       version = "~> 3.0"
     }
     kafka = {
-      source  = "Mongey/kafka"  # connects to localhost:9092 to create/manage kafka topics
+      source  = "Mongey/kafka" # connects to localhost:9092 to create/manage kafka topics
       version = "~> 0.8"
     }
   }
@@ -46,7 +46,7 @@ resource "docker_container" "kafka" {
   ports {
     internal = 9092
     external = 9092
-    ip       = "127.0.0.1"  # bind broker to localhost
+    ip       = "127.0.0.1" # bind broker to localhost
   }
 
   env = [
