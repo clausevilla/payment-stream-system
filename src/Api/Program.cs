@@ -8,7 +8,10 @@ builder.Services.AddControllers()
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddSingleton<Api.Services.PaymentService>();
+builder.Services.AddSingleton<Api.Services.PaymentStore>();
+builder.Services.AddSingleton<Api.Services.PaymentEventPublisher>();
+builder.Services.AddHostedService<Api.Services.PaymentResultConsumer>();
+
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
         policy.WithOrigins("http://localhost:4200") // default port for Angular CLI server

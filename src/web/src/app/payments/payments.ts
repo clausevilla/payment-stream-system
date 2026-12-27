@@ -1,4 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, switchMap, timer } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Payment } from '../models/payment';
@@ -23,9 +25,25 @@ export class Payments implements OnInit {
     currency: ['SEK', [Validators.required, Validators.minLength(3), Validators.maxLength(3)]],
   });
 
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit() {
-    this.load();
+    timer(0, 2000)
+    .pipe(
+      switchMap(() =>
+        this.service.getAll().pipe(
+          catchError(() => {
+            this.error.set('Could not load payments. Is the API running?');
+            return EMPTY;
+          }),
+        ),
+      ),
+      takeUntilDestroyed(this.destroyRef),
+    )
+    .subscribe((data) => {
+      this.error.set(null);
+      this.payments.set(data);
+    });
   }
 
   load() {

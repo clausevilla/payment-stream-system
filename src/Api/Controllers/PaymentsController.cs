@@ -8,23 +8,24 @@ namespace Api.Controllers;
 
 // api/payments
 [Route("api/[controller]")] // ASP.NET Core replaces [] with controller's name - "Controller" suffix
-public class PaymentsController(PaymentService service) : ControllerBase
+public class PaymentsController(PaymentStore store, PaymentEventPublisher publisher) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<IEnumerable<Payment>> GetAll() => Ok(service.GetAll()); // OkObjectResult for HTTP 200 status
+    public ActionResult<IEnumerable<Payment>> GetAll() => Ok(store.GetAll()); // OkObjectResult for HTTP 200 status
 
     [HttpGet("{id:guid}")]
     public ActionResult<Payment> GetById(Guid id)
     {
-        var payment = service.Get(id);
+        var payment = store.Get(id);
         return payment is null ? NotFound() : Ok(payment);
     }
 
     [HttpPost]
-    public ActionResult<Payment> Create(CreatePaymentRequest request)
+    public async Task<ActionResult<Payment>> Create(CreatePaymentRequest request)
     {
-        var payment = service.Add(request);
-        // Returns a 201 and Location header pointing at the new payment
-        return CreatedAtAction(nameof(GetById), new { id = payment.Id }, payment); 
+        var payment = store.Add(request); //writes to PaymentStore as pending
+        await publisher.PublishPaymentCreatedAsync(payment); // then publishes PaymentCreated event to Kafka 
+        // Returns a 201 and location header pointing at new payment
+        return CreatedAtAction(nameof(GetById), new { id = payment.Id }, payment);
     }
 }
