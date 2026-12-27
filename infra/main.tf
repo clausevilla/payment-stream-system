@@ -46,6 +46,7 @@ resource "docker_container" "kafka" {
   ports {
     internal = 9092
     external = 9092
+    ip       = "127.0.0.1"  # bind broker to localhost
   }
 
   env = [
