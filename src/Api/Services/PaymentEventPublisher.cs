@@ -5,7 +5,7 @@ using Confluent.Kafka;
 
 namespace Api.Services;
 
-public class PaymentEventPublisher : IDisposable    // Kafka producer, publishes "payment created" event
+public class PaymentEventPublisher : IPaymentEventPublisher, IDisposable    // Kafka producer, publishes "payment created" event
 //Flushes on shutdown (unsent messages are pushed out before closing the client)
 {
     private const string Topic = "payments.created";
