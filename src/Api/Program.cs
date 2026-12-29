@@ -1,3 +1,5 @@
+using Api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -8,9 +10,9 @@ builder.Services.AddControllers()
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddSingleton<Api.Services.PaymentStore>();
-builder.Services.AddSingleton<Api.Services.PaymentEventPublisher>();
-builder.Services.AddHostedService<Api.Services.PaymentResultConsumer>();
+builder.Services.AddSingleton<PaymentStore>();
+builder.Services.AddSingleton<IPaymentEventPublisher, PaymentEventPublisher>();
+builder.Services.AddHostedService<PaymentResultConsumer>();
 
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>

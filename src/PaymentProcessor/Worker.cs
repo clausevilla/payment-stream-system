@@ -3,11 +3,6 @@ using Confluent.Kafka;
 
 namespace PaymentProcessor;
 
-public record PaymentCreated(Guid PaymentId, string Sender, string Receiver,
-    decimal Amount, string Currency, DateTime CreatedAt);
-
-public record PaymentProcessed(Guid PaymentId, string Status, DateTime ProcessedAt);
-
 public class Worker(ILogger<Worker> logger, IConfiguration config) : BackgroundService
 {
     //Deserializes JSON into C# record to process business logic
@@ -39,9 +34,15 @@ public class Worker(ILogger<Worker> logger, IConfiguration config) : BackgroundS
             while (!ct.IsCancellationRequested)
             {
                 var result = consumer.Consume(ct);
-                var created = JsonSerializer.Deserialize<PaymentCreated>(result.Message.Value, Json);
-                if (created is null)
+                
+                if (!PaymentEventParser.TryParse(result.Message.Value, out var created) || created is null)
                 {
+                    logger.LogWarning("Invalid message at {Offset}; sending to dead-letter topic", result.TopicPartitionOffset);
+                    await producer.ProduceAsync("payments.created.dlq", new Message<string, string>
+                    {
+                        Key = result.Message.Key,
+                        Value = result.Message.Value
+                    }, ct);
                     consumer.Commit(result);
                     continue;
                 }
@@ -51,7 +52,7 @@ public class Worker(ILogger<Worker> logger, IConfiguration config) : BackgroundS
 
                 await Task.Delay(2000, ct); // simulate real work
 
-                var status = created.Amount > 50_000 ? "Failed" : "Completed";
+                var status = PaymentRules.Decide(created.Amount);
                 var processed = new PaymentProcessed(created.PaymentId, status, DateTime.UtcNow);
 
                 await producer.ProduceAsync("payments.processed", new Message<string, string>

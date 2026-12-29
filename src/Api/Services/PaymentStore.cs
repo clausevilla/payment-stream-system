@@ -40,4 +40,5 @@ public class PaymentStore
         }
         return null;
     }
+    public bool Remove(Guid id) => _payments.TryRemove(id, out _); // removes payment by ID, returns false if not found
 }

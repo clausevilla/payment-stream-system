@@ -28,7 +28,7 @@ variable "kafka_version" {
 }
 
 locals {
-  topics = ["payments.created", "payments.processed"]
+  topics = ["payments.created", "payments.processed", "payments.created.dlq"]
 }
 
 # --- Kafka broker (Docker) -------------------------------------------------
