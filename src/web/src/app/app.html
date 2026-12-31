@@ -1,2 +1,19 @@
-<app-payments />
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="PayIt, back to overview">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="/logo.png" alt="" width="37" height="37" class="brand-logo" style="display: block; margin: 0 auto;" />
+      </span>
+      PayIt
+    </a>
 
+    <p class="sidebar-note">
+      Simulator. Payments are queued in Kafka and processed by a separate worker.
+      No real money is sent.
+    </p>
+  </aside>
+
+  <main class="main">
+    <app-payments />
+  </main>
+</div>

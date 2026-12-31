@@ -1,33 +1,164 @@
-<h2>New payment</h2>
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <input formControlName="sender" placeholder="Sender" />
-  <input formControlName="receiver" placeholder="Receiver" />
-  <input formControlName="amount" type="number" placeholder="Amount" />
-  <input formControlName="currency" placeholder="Currency" maxlength="3" />
-  <button type="submit" [disabled]="form.invalid">Send</button>
-</form>
+<header class="page-head" id="overview">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="lede">Send a payment and follow it from Pending to its final status.</p>
+  </div>
 
-<h2>Payments</h2>
+  <p class="live" [class.live-off]="error()">
+    <span class="live-dot"></span>
+    @if (error()) {
+      Disconnected
+    } @else if (lastUpdated()) {
+      Live, updated {{ lastUpdated() | date: 'HH:mm:ss' }}
+    } @else {
+      Connecting
+    }
+  </p>
+</header>
 
 @if (error()) {
-  <p>{{ error() }}</p>
-} @else if (payments().length === 0) {
-  <p>No payments yet.</p>
-} @else {
-  <table>
-    <thead>
-      <tr><th>Sender</th><th>Receiver</th><th>Amount</th><th>Status</th><th>Created</th></tr>
-    </thead>
-    <tbody>
-      @for (p of payments(); track p.id) {
-        <tr>
-          <td>{{ p.sender }}</td>
-          <td>{{ p.receiver }}</td>
-          <td>{{ p.amount }} {{ p.currency }}</td>
-          <td>{{ p.status }}</td>
-          <td>{{ p.createdAt | date: 'short' }}</td>
-        </tr>
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<section class="stats" aria-label="Summary">
+  <div class="stat-grid">
+    <div class="stat">
+      <p class="stat-label">All payments</p>
+      <p class="stat-value">{{ counts().All }}</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label"><span class="dot" data-status="Pending"></span>Pending</p>
+      <p class="stat-value">{{ counts().Pending }}</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label"><span class="dot" data-status="Completed"></span>Completed</p>
+      <p class="stat-value">{{ counts().Completed }}</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label"><span class="dot" data-status="Failed"></span>Failed</p>
+      <p class="stat-value">{{ counts().Failed }}</p>
+    </div>
+    <div class="stat stat-volume">
+      <p class="stat-label">Completed volume</p>
+      @for (v of volume(); track v.currency) {
+        <p class="volume-line">{{ v.total | number: '1.2-2' }} <span>{{ v.currency }}</span></p>
+      } @empty {
+        <p class="stat-none">Nothing completed yet</p>
       }
-    </tbody>
-  </table>
+    </div>
+  </div>
+
+  <div class="split" role="img" aria-label="Share of payments by status">
+    <span class="seg seg-completed" [style.width.%]="pct('Completed')"></span>
+    <span class="seg seg-pending" [style.width.%]="pct('Pending')"></span>
+    <span class="seg seg-failed" [style.width.%]="pct('Failed')"></span>
+  </div>
+</section>
+
+<div class="workspace">
+  <section class="send" id="send" aria-labelledby="send-title">
+    <h2 id="send-title">Send a payment</h2>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="sender">Sender</label>
+        <input id="sender" formControlName="sender" autocomplete="off" />
+        @if (form.controls.sender.touched && form.controls.sender.invalid) {
+          <span class="hint">Enter who is sending the money.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="receiver">Receiver</label>
+        <input id="receiver" formControlName="receiver" autocomplete="off" />
+        @if (form.controls.receiver.touched && form.controls.receiver.invalid) {
+          <span class="hint">Enter who is receiving the money.</span>
+        }
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input id="amount" type="number" inputmode="decimal" step="0.01" min="0"
+                 formControlName="amount" />
+          @if (form.controls.amount.touched && form.controls.amount.invalid) {
+            <span class="hint">Enter an amount above 0.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="currency">Currency</label>
+          <input id="currency" maxlength="3" autocomplete="off" formControlName="currency" />
+          @if (form.controls.currency.touched && form.controls.currency.invalid) {
+            <span class="hint">Use 3 letters, like SEK.</span>
+          }
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="form.invalid">Send payment</button>
+    </form>
+  </section>
+
+  <section class="activity" id="activity" aria-labelledby="activity-title">
+    <div class="activity-head">
+      <h2 id="activity-title">Activity</h2>
+      <div class="filters" role="group" aria-label="Filter by status">
+        @for (f of filters; track f) {
+          <button class="filter" type="button"
+                  [attr.aria-pressed]="filter() === f"
+                  (click)="filter.set(f)">
+            {{ f }}<span>{{ counts()[f] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (payments().length === 0) {
+      @if (!error()) {
+        <p class="empty">No payments yet. Send one and watch it move from Pending to Completed.</p>
+      }
+    } @else if (visible().length === 0) {
+      <p class="empty">No payments with this status.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Payments, newest first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Payment</th>
+              <th scope="col" class="ref">Reference</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="created">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of visible(); track p.id) {
+              <tr>
+                <td>
+                  <div class="party">
+                    <span class="avatar" aria-hidden="true">{{ initials(p.receiver) }}</span>
+                    <div>
+                      <p class="party-name">{{ p.receiver }}</p>
+                      <p class="party-from">from {{ p.sender }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="ref" [title]="p.id">{{ p.id.slice(0, 8) }}</td>
+                <td class="num amount">
+                  {{ p.amount | number: '1.2-2' }}<span class="currency">{{ p.currency }}</span>
+                </td>
+                <td><span class="status" [attr.data-status]="p.status">{{ p.status }}</span></td>
+                <td class="created">{{ p.createdAt | date: 'd MMM, HH:mm:ss' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+@if (notice()) {
+  <p class="toast" role="status">{{ notice() }}</p>
 }
