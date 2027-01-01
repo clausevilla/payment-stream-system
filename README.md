@@ -20,7 +20,6 @@ PayIt simulates sending payments. When a payment is created in the browser, the 
 - **Infrastructure as Code:** the Kafka broker and topics are created with Terraform.
 - **Quality:** xUnit and Angular tests, GitHub Actions CI, and test-first bug fixes (TDD).
 
----
 
 ## Architecture
 
@@ -45,7 +44,6 @@ The API never waits for processing: it publishes an event and responds immediate
 ### Infrastructure as Code with Terraform
 One `terraform apply` creates a pinned Kafka broker in Docker and all its topics. The setup is reproducible, version-controlled and reviewable like any other code, and `terraform plan` previews changes before they happen.
 
----
 
 ## Failure Handling
  
@@ -56,7 +54,6 @@ One `terraform apply` creates a pinned Kafka broker in Docker and all its topics
 | The worker crashes mid-processing | The offset is not yet committed, so the event is delivered again (at-least-once) |
 | An event is malformed | It goes to a dead-letter topic and the worker keeps running |
 
----
 
 ## Testing and CI
 
@@ -71,7 +68,6 @@ cd infra && terraform fmt -check && terraform validate
 
 **Security basics:** server-side validation, restricted CORS and a Kafka broker bound to localhost.
 
----
  
 ## Next steps
  
@@ -80,7 +76,6 @@ cd infra && terraform fmt -check && terraform validate
 - Integration and end-to-end tests (Testcontainers, Playwright).
 - Authentication, Kafka TLS/SASL and SignalR instead of polling.
 
----
 
 ## How to Run
 
