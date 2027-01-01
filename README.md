@@ -9,9 +9,13 @@
 
 ## Overview
 
+<div align="justify">
+
 PayIt simulates sending payments. When a payment is created in the browser, the API saves it as `Pending` and publishes an event to Kafka, a separate worker processes it, and the result travels back through Kafka to update the status on screen without a page refresh.
 
 **Tech Stack:** Angular (TypeScript), ASP.NET Core and .NET Worker Service (C#), Apache Kafka, Terraform, Docker.
+
+</div>
 
 ### Highlights
 
@@ -42,7 +46,11 @@ The API never waits for processing: it publishes an event and responds immediate
 - **Reliable:** offsets are committed only after the result is published (at-least-once delivery).
 
 ### Infrastructure as Code with Terraform
+<div align="justify">
+
 One `terraform apply` creates a pinned Kafka broker in Docker and all its topics. The setup is reproducible, version-controlled and reviewable like any other code, and `terraform plan` previews changes before they happen.
+
+</div>
 
 
 ## Failure Handling
@@ -57,7 +65,10 @@ One `terraform apply` creates a pinned Kafka broker in Docker and all its topics
 
 ## Testing and CI
 
+<div align="justify">
 Two real bugs (a payment left `Pending` after a failed publish, and a worker crash on malformed events) were first reproduced with a failing test, then fixed (Red-Green-Refactor). CI builds and tests the backend and frontend, and validates the Terraform on every pull request and on `main`.
+
+</div>
 
 ```bash
 dotnet test                                  # backend
@@ -106,4 +117,5 @@ payment-stream-system/
 ├── docs/images/                Diagrams and screenshots used in this README
 └── .github/workflows/ci.yml    CI pipeline
 ```
- 
+---
+Built by **Claudia Sevilla Eslava**, Software Engineering graduate from Chalmers and the University of Gothenburg. [LinkedIn](https://www.linkedin.com/in/csev/).
